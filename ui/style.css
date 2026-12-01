@@ -1,0 +1,264 @@
+:root {
+  --bg: #1b1d21;
+  --panel: #24272c;
+  --border: #3a3e45;
+  --text: #d8dadf;
+  --muted: #8a8f98;
+  --accent: #4c8dff;
+  --input: #16181b;
+  --error: #ff6b6b;
+  --warn: #f0c05a;
+  /* Plot */
+  --plot-bg: #16181b;
+  --grid: #2a2d33;
+  --current: #4fa8ff;
+  --voltage: #f0c05a;
+  --band-alpha: 0.10;
+  --mono: "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fbfbfc;
+    --panel: #eef0f3;
+    --border: #cdd1d7;
+    --text: #1e2125;
+    --muted: #6b717a;
+    --accent: #2f6fe0;
+    --input: #ffffff;
+    --error: #c92a2a;
+    --warn: #a86b00;
+    --plot-bg: #ffffff;
+    --grid: #e6e8ec;
+    --current: #1f6fd6;
+    --voltage: #b07d00;
+    --band-alpha: 0.13;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px system-ui, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Center the macOS title independently of AppKit's native title placement. */
+#windowTitlebar { display: none; }
+.macos #windowTitlebar {
+  display: flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 90px;
+  background: var(--panel);
+  cursor: default;
+}
+#windowTitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.toolbar, footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+footer {
+  border-bottom: none;
+  border-top: 1px solid var(--border);
+  flex-wrap: nowrap;
+  min-height: 30px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grow { flex: 1; min-width: 160px; }
+.muted { color: var(--muted); }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+button:enabled:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:enabled:hover { filter: brightness(1.12); }
+button:disabled { opacity: 0.6; cursor: default; }
+
+.exp-info { overflow: hidden; white-space: nowrap; }
+#expMeta { overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+/* File slots: [Basic  name.csv] [Primitive  name.csv ×] */
+.files { flex-wrap: wrap; min-width: 0; }
+.slot { display: flex; min-width: 0; }
+.slot .pick {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  max-width: 22em;
+}
+.slot .kind { font-weight: 600; }
+.slot .fname {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.slot:not(.set) .fname { color: var(--muted); }
+.slot.set .pick { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.slot.required:not(.set) .pick { border-color: var(--accent); }
+.slot .clear {
+  margin-left: -1px;
+  padding: 3px 7px;
+  color: var(--muted);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.slot .clear:enabled:hover { color: var(--error); border-color: var(--error); }
+.slot:has(.clear:not([hidden])) .pick { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+.toggles { flex-wrap: wrap; gap: 4px 12px; }
+.toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.toggles input { margin: 0; accent-color: var(--accent); }
+.toggles label:has(input:checked) { color: var(--series); }
+
+.legend { flex-wrap: wrap; gap: 4px 10px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.chip::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--chip);
+}
+
+#plotArea {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+#plot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+#plot.on-bar { cursor: pointer; }
+#plot.panning { cursor: grabbing; }
+body:not(.loaded) #plot { visibility: hidden; }
+body.loaded #placeholder { display: none; }
+
+#placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 20px;
+  text-align: center;
+  border: 2px dashed transparent;
+  margin: 10px;
+  border-radius: 8px;
+}
+#placeholder p { margin: 4px 0; }
+body.dropping #placeholder,
+body.dropping.loaded #plotArea { outline: 2px dashed var(--accent); outline-offset: -6px; }
+body.dropping.loaded #placeholder { display: none; }
+
+body.loading #plotArea { opacity: 0.5; }
+body.loading, body.loading * { cursor: progress !important; }
+
+#readout {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+/* "?" in the status bar; the help shows while it is hovered or focused */
+.help { position: relative; flex: none; }
+#helpButton {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1;
+}
+#helpPop {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 10;
+  padding: 8px 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  white-space: nowrap;
+}
+.help:hover #helpPop, #helpButton:focus-visible + #helpPop { display: block; }
+#helpPop table { border-collapse: collapse; }
+#helpPop td { padding: 2px 0; }
+#helpPop td:first-child { padding-right: 16px; font-weight: 600; }
+#helpPop td:last-child { color: var(--muted); }
+
+#readout .sep { color: var(--muted); padding: 0 0.6ch; }
+
+#status {
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#status.err { color: var(--error); }
+#status.warn { color: var(--warn); }

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mideumi Cycler Viewer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="windowTitlebar" data-tauri-drag-region>
+    <span id="windowTitle" data-tauri-drag-region></span>
+  </div>
+  <header class="toolbar">
+    <div class="group files">
+      <div class="slot" data-kind="primitive">
+        <button class="pick" title="Choose the primitive CSV: time, primitive (Ctrl+O)">
+          <span class="kind">Primitive</span><span class="fname"></span>
+        </button>
+        <button class="clear" title="Don't use a primitive file" aria-label="Remove the primitive file">&times;</button>
+      </div>
+      <div class="slot required" data-kind="basic">
+        <button class="pick" title="Choose the basic CSV: time, current, voltage">
+          <span class="kind">Basic</span><span class="fname"></span>
+        </button>
+      </div>
+      <div class="slot" data-kind="extended">
+        <button class="pick" title="Choose the extended CSV: coulomb, energy, power, temperature (optional)">
+          <span class="kind">Extended</span><span class="fname"></span>
+        </button>
+        <button class="clear" title="Don't use an extended file" aria-label="Remove the extended file">&times;</button>
+      </div>
+    </div>
+
+    <div class="group grow exp-info">
+      <span id="expMeta" class="muted"></span>
+    </div>
+
+    <div id="extToggles" class="group toggles" hidden></div>
+
+    <div id="legend" class="group legend"></div>
+
+    <div class="group">
+      <button id="zoomBack" title="Previous zoom (Backspace)" disabled>Back</button>
+      <button id="zoomReset" title="Show the whole experiment (double-click the graph, or Home)" disabled>Zoom out</button>
+    </div>
+  </header>
+
+  <main id="plotArea">
+    <canvas id="plot"></canvas>
+    <div id="placeholder">
+      <p><strong>Choose the experiment's CSV files above, or drop them on this window.</strong></p>
+      <p class="muted">The basic file is needed; primitive and extended are optional. If they are in the same folder
+        with the same name (&hellip;-basic.csv, &hellip;-primitive.csv, &hellip;-extended.csv) they are picked up too;
+        otherwise choose each one.</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="help">
+      <button id="helpButton" aria-label="Mouse and keyboard help" aria-describedby="helpPop">?</button>
+      <div id="helpPop" role="tooltip">
+        <table>
+          <tr><td>Drag across the graph</td><td>Zoom to that range</td></tr>
+          <tr><td>Double-click, Home</td><td>Zoom out to the whole experiment</td></tr>
+          <tr><td>Backspace</td><td>Previous zoom</td></tr>
+          <tr><td>Mouse wheel</td><td>Zoom at the cursor</td></tr>
+          <tr><td>Shift+drag, middle-drag, &larr; &rarr;</td><td>Pan</td></tr>
+          <tr><td>Click a step in the coloured bar</td><td>Zoom to that step</td></tr>
+          <tr><td>Ctrl+O, or drop files</td><td>Open an experiment</td></tr>
+        </table>
+      </div>
+    </div>
+    <div id="readout" class="grow"></div>
+    <div id="status"></div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
